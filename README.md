@@ -15,7 +15,7 @@ openJiuwen is a large language model (LLM) agent platform that can combine sever
 
 There are $N$ agents, indexed from $1$ to $N$. For each agent $i$, the input gives its capability score $Q_i$, output length $O_i$, input-token price $p^{\mathrm{in}}_i$, and output-token price $p^{\mathrm{out}}_i$.
 
-An execution order is a permutation $\pi=(\pi_1,\pi_2,\ldots,\pi_N)$, where $\pi_k$ is the agent executed at position $k$. Let $\operatorname{pos}(i)$ denote the unique position of agent $i$ in this permutation.
+An execution order is a permutation $\pi=(\pi_1,\pi_2,\ldots,\pi_N)$, where $\pi_k$ is the agent executed at position $k$. Let $\mathrm{pos}(i)$ denote the unique position of agent $i$ in this permutation.
 
 For each ordered pair of distinct agents $(i,j)$, $S_{i,j}$ is the collaboration gain and $R_{i,j}$ is the error-propagation risk when agent $j$ is executed immediately after agent $i$. Only consecutive agents in $\pi$ contribute these values.
 
@@ -23,16 +23,20 @@ The execution order is evaluated as follows.
 
 1. **Token propagation.** The original request contains $L_0$ tokens. The agent at position $k$ receives the original request and the outputs of all earlier agents, so
 
-   $$T_k = L_0 + \sum_{h=1}^{k-1} O_{\pi_h}.$$
+   ```math
+   T_k = L_0 + \sum_{h=1}^{k-1} O_{\pi_h}.
+   ```
 
 2. **Token cost.** Executing agent $\pi_k$ costs
 
-   $$\mathrm{Cost}_k = p^{\mathrm{in}}_{\pi_k} T_k + p^{\mathrm{out}}_{\pi_k} O_{\pi_k}.$$
+   ```math
+   \mathrm{Cost}_k = p^{\mathrm{in}}_{\pi_k} T_k + p^{\mathrm{out}}_{\pi_k} O_{\pi_k}.
+   ```
 
    The total token cost is $\mathrm{Cost} = \sum_{k=1}^N \mathrm{Cost}_k$.
 
-3. **Precedence constraints.** Each given constraint $u\to v$ requires $\operatorname{pos}(u)<\operatorname{pos}(v)$.
-4. **Position intervals.** Every agent $i$ has an allowed interval $[l_i,r_i]$ and must satisfy $l_i\le\operatorname{pos}(i)\le r_i$.
+3. **Precedence constraints.** Each given constraint $u\to v$ requires $\mathrm{pos}(u)\lt\mathrm{pos}(v)$.
+4. **Position intervals.** Every agent $i$ has an allowed interval $[l_i,r_i]$ and must satisfy $l_i\le\mathrm{pos}(i)\le r_i$.
 5. **Token-cost budget.** A valid execution order must satisfy $\mathrm{Cost}\le B$.
 
 Every agent must appear exactly once. An output that violates the permutation, precedence, position-interval, or budget requirement is invalid.
@@ -79,22 +83,22 @@ Your goal is to output a valid execution order with as large a score as possible
 
 For a valid execution order $\pi$, define
 
-$$
+```math
 \begin{aligned}
 Q &= \sum_{i=1}^{N} Q_i, \\
 G &= \sum_{k=1}^{N-1} S_{\pi_k,\pi_{k+1}}, \\
 E &= \sum_{k=1}^{N-1} R_{\pi_k,\pi_{k+1}}, \\
 \mathrm{Cost} &= \sum_{k=1}^{N} \left(p^{\mathrm{in}}_{\pi_k} T_k + p^{\mathrm{out}}_{\pi_k} O_{\pi_k}\right).
 \end{aligned}
-$$
+```
 
 Only consecutive pairs contribute to $G$ and $E$. Because every agent appears exactly once, $Q$ is constant; the order affects $G$, $E$, and $\mathrm{Cost}$.
 
 Let $U=Q+100(N-1)$. Since every collaboration gain is at most $100$, $U$ is an upper bound on $Q+G$. If $U>0$, the test contributes
 
-$$
+```math
 \mathrm{Points} = 100\cdot\frac{Q+G}{U}\,e^{-\mathrm{Cost}/B}\,e^{-0.002E}.
-$$
+```
 
 Thus every valid output receives a score in $[0,100]$, computed directly from the instance and the submitted order, not normalized against a jury solution. If $U=0$ (equivalently, $N=1$ and $Q_1=0$), the quality factor is defined to be $1$. An order with $\mathrm{Cost}=B$ receives a cost factor of $e^{-1}$ rather than zero.
 
@@ -179,14 +183,14 @@ Thus $\mathrm{Cost}=113\le 150$.
 
 Also, $Q=78$, and only consecutive pairs contribute:
 
-$$
+```math
 G=S_{2,1}+S_{1,3}+S_{3,4}=35,\qquad E=R_{2,1}+R_{1,3}+R_{3,4}=0.09.
-$$
+```
 
 Here $U=Q+100(N-1)=378$, so the points for this order are
 
-$$
+```math
 100\cdot\frac{78+35}{378}\,e^{-113/150}\,e^{-0.002\cdot0.09}\approx 14.07149.
-$$
+```
 
 In the second example, agents $2$ and $3$ must run before agent $1$ to satisfy the budget. For the shown order $2,3,1$, the three invocation costs are $100$, $100$, and $101$, for a total of $301\le B=302$. Unless agent $1$ is last, its $100$ output tokens make the total cost exceed the budget: putting it in the middle costs $100+101+10100=10301>302$, and putting it first is also over budget. The resulting score is approximately $0.18363$ points.
