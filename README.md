@@ -21,23 +21,25 @@ For each ordered pair of distinct agents $(i,j)$, $S_{i,j}$ is the collaboration
 
 The execution order is evaluated as follows.
 
-1. **Token propagation.** The original request contains $L_0$ tokens. The agent at position $k$ receives the original request and the outputs of all earlier agents, so
+**1. Token propagation.** The original request contains $L_0$ tokens. The agent at position $k$ receives the original request and the outputs of all earlier agents, so
 
-   ```math
-   T_k = L_0 + \sum_{h=1}^{k-1} O_{\pi_h}.
-   ```
+```math
+T_k = L_0 + \sum_{h=1}^{k-1} O_{\pi_h}.
+```
 
-2. **Token cost.** Executing agent $\pi_k$ costs
+**2. Token cost.** Executing agent $\pi_k$ costs
 
-   ```math
-   \mathrm{Cost}_k = p^{\mathrm{in}}_{\pi_k} T_k + p^{\mathrm{out}}_{\pi_k} O_{\pi_k}.
-   ```
+```math
+\mathrm{Cost}_k = p^{\mathrm{in}}_{\pi_k} T_k + p^{\mathrm{out}}_{\pi_k} O_{\pi_k}.
+```
 
-   The total token cost is $\mathrm{Cost} = \sum_{k=1}^N \mathrm{Cost}_k$.
+The total token cost is $\mathrm{Cost} = \sum_{k=1}^N \mathrm{Cost}_k$.
 
-3. **Precedence constraints.** Each given constraint $u\to v$ requires $\mathrm{pos}(u)\lt\mathrm{pos}(v)$.
-4. **Position intervals.** Every agent $i$ has an allowed interval $[l_i,r_i]$ and must satisfy $l_i\le\mathrm{pos}(i)\le r_i$.
-5. **Token-cost budget.** A valid execution order must satisfy $\mathrm{Cost}\le B$.
+**3. Precedence constraints.** Each given constraint $u\to v$ requires $\mathrm{pos}(u)\lt\mathrm{pos}(v)$.
+
+**4. Position intervals.** Every agent $i$ has an allowed interval $[l_i,r_i]$ and must satisfy $l_i\le\mathrm{pos}(i)\le r_i$.
+
+**5. Token-cost budget.** A valid execution order must satisfy $\mathrm{Cost}\le B$.
 
 Every agent must appear exactly once. An output that violates the permutation, precedence, position-interval, or budget requirement is invalid.
 
